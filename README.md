@@ -1,8 +1,8 @@
-# Trade X Binary
+# winsoption
 
 Source for https://tradexbinary.com. Vite/React web (`apps/web`) plus a local Express market-data helper (`apps/api`).
 
-Supabase project: `zyofbsgudfqtitirpfjx`.
+Supabase project: `whppwbalknqykvjzudyq`.
 
 ## Live deploy
 

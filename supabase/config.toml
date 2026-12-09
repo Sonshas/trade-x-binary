@@ -1,4 +1,4 @@
-project_id = "zyofbsgudfqtitirpfjx"
+project_id = "whppwbalknqykvjzudyq"
 
 [api]
 enabled = true
@@ -38,12 +38,12 @@ enabled = true
 
 [auth]
 enabled = true
-site_url = "https://tradexbinary.com"
-additional_redirect_urls = ["https://tradexbinary.com/**", "https://www.tradexbinary.com/**", "http://localhost:5173/**", "http://127.0.0.1:5173/**"]
+site_url = "https://winsoption.com"
+additional_redirect_urls = ["https://winsoption.com/**", "https://www.winsoption.com/**", "https://tradexbinary.com/**", "https://www.tradexbinary.com/**", "http://localhost:5173/**", "http://127.0.0.1:5173/**"]
 
 [auth.email]
 enable_signup = true
-enable_confirmations = true
+enable_confirmations = false
 double_confirm_changes = true
 max_frequency = "1m0s"
 otp_length = 8
@@ -55,7 +55,7 @@ port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
 admin_email = "noreply@tradexbinary.com"
-sender_name = "Trade X Binary"
+sender_name = "winsoption"
 
 [auth.mfa.totp]
 enroll_enabled = true
