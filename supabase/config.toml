@@ -69,3 +69,6 @@ enabled = true
 
 [analytics]
 enabled = false
+
+[functions.real-trade-settle]
+verify_jwt = false
