@@ -72,7 +72,7 @@ export async function resolveDarajaConfig(
   const map = await loadPaymentSettingsMap(admin)
   const route = String(map.DEPOSIT_PAY_ROUTE ?? '').trim().toLowerCase()
   const resolvedProfile: DarajaCredProfile =
-    profile === 'alt' || route === 'paybill_alt' || route === 'paybill2' || route === '4088285' ? 'alt' : 'primary'
+    profile === 'alt' || route === 'paybill_alt' || route === 'paybill2' || route === '4088285' || route === '4043291' || route === '3033251' ? 'alt' : 'primary'
   const base = darajaConfig(resolvedProfile)
   const money = mergeMegapayConfig(base, map)
   const deposit = depositFeesFromMap(map, base)

@@ -155,7 +155,7 @@ async function savePayRoute(admin: SupabaseClient, route: DepositPayRoute): Prom
     {
       key: DEPOSIT_PAY_ROUTE,
       value: route,
-      description: 'Daraja deposit rail: paybill, paybill_alt (4088285), till, or both.',
+      description: 'Daraja deposit rail: paybill_alt (winsoption Paybill 3033251).',
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'key' },
@@ -297,19 +297,19 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'save_pay_mode') {
-      // Live lock: Daraja only (Winsoft paybill 4088285).
+      // Live lock: Daraja only (PhoneMart paybill 4043291).
       await savePayMode(admin, 'daraja')
       await savePayRoute(admin, 'paybill_alt')
       return json({
         ok: true,
         payMode: 'daraja',
         payRoute: 'paybill_alt',
-        message: 'Deposits are locked to Daraja Paybill 4088285 (Winsoft).',
+        message: 'Deposits are locked to Daraja Paybill 3033251.',
       })
     }
 
     if (action === 'save_pay_route') {
-      // Live lock: ignore till / primary / both — always Winsoft paybill_alt.
+      // Live lock: ignore till / primary / MegaPay — always PhoneMart paybill 4043291.
       void parseDepositPayRoute(String(body.payRoute ?? body.route ?? ''))
       await savePayRoute(admin, 'paybill_alt')
       await savePayMode(admin, 'daraja')
@@ -317,14 +317,14 @@ Deno.serve(async (req) => {
         ok: true,
         payMode: 'daraja',
         payRoute: 'paybill_alt',
-        message: 'Deposits are locked to Daraja Paybill 4088285 (Winsoft).',
+        message: 'Deposits are locked to Daraja Paybill 3033251.',
       })
     }
 
     if (action === 'save_megapay_accounts') {
       return json(
         {
-          error: 'MegaPay deposits are disabled. All payments use Daraja Paybill 4088285.',
+          error: 'MegaPay deposits are disabled. All payments use Paybill 3033251.',
           megapayAccounts: publicMegapayAccounts(parseMegapayAccounts(env), map),
         },
         409,

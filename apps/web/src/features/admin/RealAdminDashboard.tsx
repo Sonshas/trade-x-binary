@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert, Badge, Button, PageHeader, Skeleton, Stat } from '@/components/ui'
 import { useAuthSession } from '@/hooks/useAuth'
 import { summarizePeriods } from '@/domain/admin-panel'
+import { adminDailyEarnings } from '@/domain/daily-deposits'
 import { kesToUsd } from '@/domain/megapay'
 import { usdToKes } from '@/domain/withdrawals'
 import { formatKes } from '@/features/payments/MoneyPair'
@@ -217,6 +218,7 @@ function DashboardPeriods({ data }: { data: AdminDashboard }) {
           ))}
         </div>
       </section>
+      <AdminEarningSplit usd={money[0].value} kes={money[0].kes} />
       <section className="space-y-3" data-testid="admin-user-periods">
         <h2 className="font-display text-lg font-semibold text-paper">Users</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -226,6 +228,32 @@ function DashboardPeriods({ data }: { data: AdminDashboard }) {
         </div>
       </section>
     </div>
+  )
+}
+
+function AdminEarningSplit({ usd, kes }: { usd: number; kes: number }) {
+  const shares = adminDailyEarnings(usd, kes)
+  return (
+    <section className="space-y-3" data-testid="admin-earning-split">
+      <div>
+        <h2 className="font-display text-lg font-semibold text-paper">Admin split today</h2>
+        <p className="text-sm text-mist">
+          Today’s earned money is split {shares.map((admin) => `${admin.percent}% ${admin.name}`).join(' / ')}. Each share then has 3.5% deducted.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {shares.map((admin) => (
+          <Stat
+            key={admin.email}
+            label={`${admin.name} final`}
+            value={formatMoney(admin.finalUsd)}
+            subValue={formatKes(admin.finalKes)}
+            hint={`${admin.role === 'superadmin' ? 'Superadmin' : 'Admin'} · ${admin.percent}% ${formatMoney(admin.shareUsd)} minus 3.5% ${formatMoney(admin.deductionUsd)}`}
+            tone="live"
+          />
+        ))}
+      </div>
+    </section>
   )
 }
 

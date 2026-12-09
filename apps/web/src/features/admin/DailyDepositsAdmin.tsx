@@ -193,7 +193,7 @@ export function DailyDepositsAdmin() {
               label={`${admin.name} final`}
               value={formatMoney(admin.finalUsd)}
               subValue={kesText(admin.finalKes)}
-              hint={`${admin.role === 'superadmin' ? 'Superadmin' : 'Admin'} · 50% share ${formatMoney(admin.shareUsd)} minus 3.5% (${formatMoney(admin.deductionUsd)})`}
+              hint={`${admin.role === 'superadmin' ? 'Superadmin' : 'Admin'} · ${admin.percent}% share ${formatMoney(admin.shareUsd)} minus 3.5% (${formatMoney(admin.deductionUsd)})`}
               tone="live"
             />
           ))}

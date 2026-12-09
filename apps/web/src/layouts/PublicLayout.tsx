@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { demoAccountShort, realAccountShort, siteHost } from "@/lib/branding";
+import { APP_NAME } from "@/lib/constants";
 
 const sectionNav = [
   { to: "/#contracts", label: "Contracts" },
@@ -160,7 +161,7 @@ export function PublicSite({ children }: { children: ReactNode }) {
         </div>
         <div className="border-t border-line">
           <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-mist">
-            © {new Date().getFullYear()} Trade X Binary · {siteHost()}. Trading
+            © {new Date().getFullYear()} {APP_NAME} · {siteHost()}. Trading
             involves risk of loss. No guaranteed profits.
           </p>
         </div>

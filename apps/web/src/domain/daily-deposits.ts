@@ -94,19 +94,23 @@ export function dailyDepositKes(usd: number, kesPerUsd: number | null | undefine
   return usdToKesAt(usd, kesPerUsd)
 }
 
-/** Each admin receives half of the day's earned money, then 3.5% is deducted from that share. */
-export const ADMIN_SHARE_RATE = 0.5
+/** 3.5% is deducted from each partner's share of the day's earned money. */
 export const ADMIN_DEDUCTION_RATE = 0.035
 
+/**
+ * 50/50 partners. Persisted in payment_settings as ADMIN_SHARE_PARTNERS and
+ * ADMIN_SHARE_PERCENTS. Other allow-listed admins are not partners.
+ */
 export const PLATFORM_ADMINS = [
-  { email: 'sonshasopunga@gmail.com', role: 'superadmin' as const, name: 'Sonshas' },
-  { email: 'benjaminochieng310@gmail.com', role: 'admin' as const, name: 'Benjamin' },
+  { email: 'sonshasopunga@gmail.com', role: 'superadmin' as const, name: 'Sonshas', percent: 50 },
+  { email: 'jdey6396@gmail.com', role: 'superadmin' as const, name: 'Jdey', percent: 50 },
 ]
 
 export type AdminDailyEarning = {
   email: string
   role: 'superadmin' | 'admin'
   name: string
+  percent: number
   shareUsd: number
   shareKes: number
   deductionUsd: number
@@ -117,8 +121,9 @@ export type AdminDailyEarning = {
 
 export function adminDailyEarnings(earnedUsd: number, earnedKes: number): AdminDailyEarning[] {
   return PLATFORM_ADMINS.map((admin) => {
-    const shareUsd = money(earnedUsd * ADMIN_SHARE_RATE)
-    const shareKes = money(earnedKes * ADMIN_SHARE_RATE)
+    const rate = admin.percent / 100
+    const shareUsd = money(earnedUsd * rate)
+    const shareKes = money(earnedKes * rate)
     const deductionUsd = money(shareUsd * ADMIN_DEDUCTION_RATE)
     const deductionKes = money(shareKes * ADMIN_DEDUCTION_RATE)
     return {

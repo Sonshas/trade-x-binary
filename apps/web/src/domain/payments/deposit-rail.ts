@@ -2,7 +2,7 @@
 // Mirror: supabase/functions/_shared/payments/deposit-rail.ts (must stay byte-identical)
 // One M-Pesa deposit, one prompt. Admin DEPOSIT_PAY_ROUTE chooses the Daraja rails:
 // paybill — CustomerPayBillOnline (primary MPESA_SHORTCODE)
-// paybill_alt — CustomerPayBillOnline (MPESA_ALT_* paybill, e.g. 4088285)
+// paybill_alt — CustomerPayBillOnline (PhoneMart paybill 4043291)
 // till — CustomerBuyGoodsOnline (PartyB = MPESA_TILL)
 // both — Till first, then primary Paybill
 // The next rail runs only when the earlier one fails before a prompt is sent.
@@ -35,7 +35,7 @@ export interface RailAttempt {
 export function parseDepositPayRoute(raw: string | undefined | null): DepositPayRoute | null {
   const value = String(raw ?? '').trim().toLowerCase()
   if (value === 'paybill' || value === 'daraja') return 'paybill'
-  if (value === 'paybill_alt' || value === 'paybill2' || value === 'alt' || value === '4088285') {
+  if (value === 'paybill_alt' || value === 'paybill2' || value === 'alt' || value === '4088285' || value === '4043291' || value === '3033251') {
     return 'paybill_alt'
   }
   if (value === 'till' || value === 'daraja_till' || value === 'buygoods') return 'till'
@@ -45,7 +45,7 @@ export function parseDepositPayRoute(raw: string | undefined | null): DepositPay
   return null
 }
 
-/** Missing or unknown settings use Winsoft Daraja Paybill 4088285 (paybill_alt). */
+/** Missing or unknown settings use PhoneMart Paybill 4043291 (paybill_alt). */
 export function depositPayRoute(raw: string | undefined | null): DepositPayRoute {
   return parseDepositPayRoute(raw) ?? 'paybill_alt'
 }

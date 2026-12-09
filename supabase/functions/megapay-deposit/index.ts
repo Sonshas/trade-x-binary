@@ -3,7 +3,7 @@ import { adminClient, corsHeaders, json, userFromRequest } from "../_shared/serv
 
 /**
  * MegaPay wallet deposits are permanently disabled on live.
- * All member deposits go through mpesa-deposit → Daraja paybill_alt (Winsoft 4088285).
+ * All member deposits go through mpesa-deposit → Daraja paybill 4043291.
  */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -18,12 +18,12 @@ Deno.serve(async (req) => {
     return json({
       provider: "daraja",
       enabled: false,
-      message: "MegaPay deposits are disabled. Use M-Pesa Paybill 4088285.",
+      message: "MegaPay deposits are disabled. Use M-Pesa Paybill 3033251.",
     });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   return json(
-    { error: "MegaPay deposits are disabled. Use M-Pesa Paybill 4088285." },
+    { error: "MegaPay deposits are disabled. Use M-Pesa Paybill 3033251." },
     409,
   );
 });

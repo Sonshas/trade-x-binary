@@ -39,7 +39,7 @@ export function depositMethodLabel(config: Pick<DepositConfig, 'provider' | 'pay
     return config.paybill ? `M-Pesa (Till, then Paybill ${config.paybill})` : 'M-Pesa (Till, then Paybill)'
   }
   if (config.payRoute === 'paybill_alt') {
-    return config.paybill ? `M-Pesa (Paybill ${config.paybill})` : 'M-Pesa (Paybill 4088285)'
+    return config.paybill ? `M-Pesa (Paybill ${config.paybill})` : 'M-Pesa (Paybill 3033251)'
   }
   return config.paybill ? `M-Pesa (Paybill ${config.paybill})` : 'M-Pesa (Paybill)'
 }
@@ -98,7 +98,7 @@ export function fallbackDepositConfig(): DepositConfig {
     .filter((amount) => Number.isInteger(amount) && amount > 0)
   return {
     provider: 'daraja',
-    paybill: '4088285',
+    paybill: '3033251',
     payRoute: 'paybill_alt',
     enabled: true,
     kesPerUsd: saved?.kesPerUsd ?? base.kesPerUsd,
@@ -121,7 +121,7 @@ function savedDepositConfig(): Result<DepositConfig> | null {
     ok: true,
     data: {
       provider: 'daraja',
-      paybill: '4088285',
+      paybill: '3033251',
       payRoute: 'paybill_alt',
       enabled: true,
       kesPerUsd: saved?.kesPerUsd ?? base.kesPerUsd,
@@ -146,7 +146,7 @@ export const depositService = {
           if (/sign in/i.test(message)) return { ok: false, error: message }
           return usable()
         }
-        // Live deposits are locked to Daraja / mpesa-deposit (Winsoft paybill 4088285).
+        // Live deposits are locked to Daraja / mpesa-deposit (PhoneMart paybill 4043291).
         const provider: DepositProvider = 'daraja'
         hydratePayMode(provider)
         const inline = depositConfigFromPayload(data, provider)
@@ -157,7 +157,7 @@ export const depositService = {
             ...inline,
             provider: 'daraja',
             payRoute: 'paybill_alt',
-            paybill: inline.paybill || '4088285',
+            paybill: inline.paybill || '3033251',
           },
         }
       } catch {

@@ -5,7 +5,7 @@ import { HeroVideo } from "@/features/landing/HeroVideo";
 import { MediaFeature } from "@/features/landing/MediaFeature";
 import { changePctOf, useLiveTicker } from "@/features/landing/useLiveTicker";
 import { digitOfTick } from "@/domain/digit-stats";
-import { RISK_DISCLAIMER } from "@/lib/constants";
+import { APP_NAME, RISK_DISCLAIMER } from "@/lib/constants";
 import {
   demoAccountName,
   demoAccountShort,
@@ -113,7 +113,7 @@ const startSteps = [
 
 const faqs = [
   {
-    q: "Are the prices on Trade X Binary real?",
+    q: `Are the prices on ${APP_NAME} real?`,
     a: "Yes. Charts, the ticker, and digit statistics use live market prices. If prices are unavailable we show that clearly instead of inventing numbers.",
   },
   {
@@ -163,7 +163,7 @@ export function LandingPage() {
         layout="wide"
         body={
           <p>
-            Every price, chart and digit on Trade X Binary comes from live
+            Every price, chart and digit on {APP_NAME} comes from live
             market data. {demoAccountShort()} and {realAccountShort()} use the
             same prices, so what you practise on matches what the market is
             doing.

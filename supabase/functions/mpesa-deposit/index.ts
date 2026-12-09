@@ -34,7 +34,7 @@ import {
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MAX_PENDING = 1;
 
-/** Live lock — Winsoft Daraja Paybill 4088285 only. */
+/** Live lock — Daraja Paybill 3033251 only. */
 const LOCKED_ROUTE: DepositPayRoute = "paybill_alt";
 
 Deno.serve(async (req) => {
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
       message: enabled && configured
         ? null
         : !darajaConfigured(cfg)
-          ? "Paybill 4088285 is not configured yet."
+          ? "Paybill 3033251 is not configured yet."
           : UNAVAILABLE_MESSAGE,
     });
   }
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
 
   if (!configured) {
     return json(
-      { error: "Paybill 4088285 is not configured on the server (MPESA_ALT_*)." },
+      { error: "Paybill 3033251 is not configured on the server (MPESA_ALT_*)." },
       503,
     );
   }
@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
           till: useTill ? cfg.till : null,
           rail,
           pay_route: route,
-          account_reference: cfg.accountReference,
+          account_reference: "winsoption",
           initiated_at: new Date().toISOString(),
         },
       })
@@ -211,9 +211,9 @@ Deno.serve(async (req) => {
   let failure: { kind: string; reason: string; raw: unknown } | null = null;
   try {
     const res = await stkPush(cfg, amount.amountKes, msisdn, {
-        accountReference: cfg.accountReference,
+        accountReference: "winsoption",
         callbackUrl: registeredCallbackUrl(cfg),
-        description: "Deposit",
+        description: "winsoption",
         transactionType,
         partyB,
       });

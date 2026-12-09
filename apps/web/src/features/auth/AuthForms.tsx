@@ -5,6 +5,7 @@ import { Alert, Button, Card, Input } from '@/components/ui'
 import { useAuthSession } from '@/hooks/useAuth'
 import { NO_EMAIL_LINK_MESSAGE } from '@/lib/auth-link'
 import { TRADE_ROUTE, resolvePostAuthPath } from '@/lib/auth-redirect'
+import { APP_NAME } from '@/lib/constants'
 import { authService, e2eAuthBypassEnabled } from '@/services/auth'
 import { normalizeKenyanPhone } from '@/domain/megapay'
 import { isValidEmail } from '@/lib/format'
@@ -97,7 +98,7 @@ export function LoginForm() {
         </Button>
       </form>
       <p className="mt-4 text-sm text-mist">
-        New to Trade X Binary?{' '}
+        New to {APP_NAME}?{' '}
         <Link to="/register" className={authLink}>
           Create account
         </Link>
@@ -143,6 +144,11 @@ export function SignupForm() {
     setMessage(null)
     const result = await authService.signUp({ name, email, password, phone, country })
     setLoading(false)
+    if (result.connected && !result.data) {
+      setOk(true)
+      setMessage(result.message)
+      return
+    }
     if (result.connected && result.data) {
       setOk(true)
       setMessage(result.message)

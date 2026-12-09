@@ -26,7 +26,9 @@ function profileFromDeposit(deposit: DarajaDepositRow): DarajaCredProfile {
     rail === 'daraja_alt' ||
     payRoute === 'paybill_alt' ||
     payRoute === 'paybill2' ||
-    payRoute === '4088285'
+    payRoute === '4088285' ||
+    payRoute === '4043291' ||
+    payRoute === '3033251'
   ) {
     return 'alt'
   }

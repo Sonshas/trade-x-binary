@@ -602,20 +602,10 @@ export const authService = {
     }
     let session = data.session;
     if (!session) {
-      // Email confirmation disabled — sign in immediately after create.
-      const signedIn = await client.auth.signInWithPassword({
-        email,
-        password: input.password,
-      });
-      if (signedIn.error || !signedIn.data.session) {
-        return notConnected(
-          null,
-          "Account created. Log in with your email and password.",
-          "VALIDATION",
-          "real",
-        );
-      }
-      session = signedIn.data.session;
+      return okReal(
+        null,
+        "Account created. Open the confirmation email we sent, then log in.",
+      );
     }
     const user = await resolveSessionUser(session);
     return okReal(

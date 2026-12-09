@@ -21,7 +21,7 @@ const { depositMethodLabel, depositService, resolveDepositProvider } = await imp
 const darajaConfig = {
   provider: 'daraja',
   enabled: true,
-  paybill: '4088285',
+  paybill: '3033251',
   kes_per_usd: 130,
   min_kes: 1600,
   max_kes: 150000,
@@ -43,10 +43,10 @@ describe('resolveDepositProvider', () => {
   })
 
   it('labels the Paybill for Daraja', () => {
-    expect(depositMethodLabel({ provider: 'daraja', paybill: '4088285' })).toBe('M-Pesa (Paybill 4088285)')
+    expect(depositMethodLabel({ provider: 'daraja', paybill: '3033251' })).toBe('M-Pesa (Paybill 3033251)')
     expect(
-      depositMethodLabel({ provider: 'daraja', paybill: '4088285', payRoute: 'paybill_alt' }),
-    ).toBe('M-Pesa (Paybill 4088285)')
+      depositMethodLabel({ provider: 'daraja', paybill: '3033251', payRoute: 'paybill_alt' }),
+    ).toBe('M-Pesa (Paybill 3033251)')
   })
 })
 
@@ -61,7 +61,7 @@ describe('depositService provider selection', () => {
       ok: true,
       data: {
         provider: 'daraja',
-        paybill: '4088285',
+        paybill: '3033251',
         payRoute: 'paybill_alt',
         enabled: true,
         kesPerUsd: 130,
@@ -87,7 +87,7 @@ describe('depositService provider selection', () => {
     const config = await depositService.getConfig()
     expect(config.ok && config.data.provider).toBe('daraja')
     expect(config.ok && config.data.payRoute).toBe('paybill_alt')
-    expect(config.ok && config.data.paybill).toBe('4088285')
+    expect(config.ok && config.data.paybill).toBe('3033251')
     await depositService.startDeposit('megapay', 1600, '254712345678')
     await depositService.checkStatus('megapay', 'd1')
     expect(calls.map((c) => `${c.method} ${c.name}`)).toEqual([
@@ -103,6 +103,6 @@ describe('depositService provider selection', () => {
     if (!config.ok) return
     expect(config.data.provider).toBe('daraja')
     expect(config.data.payRoute).toBe('paybill_alt')
-    expect(config.data.paybill).toBe('4088285')
+    expect(config.data.paybill).toBe('3033251')
   })
 })

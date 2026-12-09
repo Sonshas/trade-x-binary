@@ -80,15 +80,16 @@ describe('timestamp + password', () => {
       PartyB: '4088285',
       PhoneNumber: '254712345678',
       CallBackURL: 'https://tradexbinary.com/api/mpesa/callback',
-      AccountReference: 'OPTIONMARKET',
-      TransactionDesc: 'Deposit',
+      AccountReference: 'winsoption',
+      TransactionDesc: 'winsoption',
     })
-    expect(String(req.AccountReference)).toHaveLength(12)
+    expect(String(req.AccountReference).length).toBeLessThanOrEqual(12)
+    expect(String(req.TransactionDesc).length).toBeLessThanOrEqual(13)
   })
 
-  it('uses OPTIONMARKET unless MPESA_ACCOUNT_REFERENCE overrides it (max 12 chars)', () => {
-    expect(accountReference(undefined)).toBe('OPTIONMARKET')
-    expect(accountReference('  ')).toBe('OPTIONMARKET')
+  it('uses winsoption unless an account reference overrides it (max 12 chars)', () => {
+    expect(accountReference(undefined)).toBe('winsoption')
+    expect(accountReference('  ')).toBe('winsoption')
     expect(accountReference(' OMTDEPOSIT ')).toBe('OMTDEPOSIT')
     expect(accountReference('OMT-ABCD2345')).toBe('OMTABCD2345')
     expect(accountReference('OPTIONMARKETTRADERS')).toBe('OPTIONMARKET')

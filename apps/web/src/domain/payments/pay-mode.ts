@@ -51,7 +51,7 @@ export const DARAJA_ROUTE_MODES: readonly DarajaRouteMode[] = [
   },
   {
     id: 'paybill_alt',
-    label: 'Paybill 4088285',
+    label: 'Paybill 3033251',
     detail: 'CustomerPayBillOnline with MPESA_ALT_* credentials.',
   },
   {

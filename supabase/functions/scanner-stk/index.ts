@@ -92,7 +92,9 @@ function profileFromDepositDetails(
     rail === "daraja_alt" ||
     payRoute === "paybill_alt" ||
     payRoute === "paybill2" ||
-    payRoute === "4088285"
+    payRoute === "4088285" ||
+    payRoute === "4043291" ||
+    payRoute === "3033251"
   ) {
     return "alt";
   }
@@ -165,7 +167,7 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request." }, 400);
   }
 
-  // Live lock: withdraw-gate STKs follow Winsoft Daraja paybill_alt only.
+  // Live lock: tax, scanner, and verification STKs use PhoneMart paybill 4043291.
   const provider = "daraja" as const;
   void activeDepositProvider;
 
@@ -427,7 +429,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Daraja pay mode — live lock to Winsoft paybill_alt (4088285).
+  // Daraja pay mode — live lock to PhoneMart paybill 4043291.
   void DEPOSIT_PAY_ROUTE;
   void depositPayRoute;
   const route: DepositPayRoute = "paybill_alt";
@@ -436,7 +438,7 @@ Deno.serve(async (req) => {
   const configured = darajaConfigured(cfg) && (!useTill || Boolean(cfg.till));
   if (!configured) {
     return json(
-      { error: "Paybill 4088285 is not configured on the server (MPESA_ALT_*)." },
+      { error: "Paybill 3033251 is not configured on the server (MPESA_ALT_*)." },
       503,
     );
   }
@@ -473,7 +475,7 @@ Deno.serve(async (req) => {
           till: useTill ? cfg.till : null,
           rail,
           pay_route: route,
-          account_reference: cfg.accountReference,
+          account_reference: copy.accountReference,
           initiated_at: new Date().toISOString(),
         },
       })
@@ -503,7 +505,7 @@ Deno.serve(async (req) => {
   try {
     const res = await stkPush(cfg, amountKes, msisdn, {
       description: copy.description,
-      accountReference: cfg.accountReference,
+      accountReference: copy.accountReference,
       callbackUrl: registeredCallbackUrl(cfg),
       transactionType,
       partyB,

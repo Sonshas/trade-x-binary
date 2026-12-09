@@ -83,10 +83,11 @@ describe('daily deposits', () => {
   })
 
   it('splits earned money 50/50 and deducts 3.5% from each admin', () => {
-    const [sonshas, benjamin] = adminDailyEarnings(1000, 130000)
+    const [sonshas, jdey] = adminDailyEarnings(1000, 130000)
     expect(sonshas).toMatchObject({
       email: 'sonshasopunga@gmail.com',
       role: 'superadmin',
+      percent: 50,
       shareUsd: 500,
       deductionUsd: 17.5,
       finalUsd: 482.5,
@@ -94,9 +95,10 @@ describe('daily deposits', () => {
       deductionKes: 2275,
       finalKes: 62725,
     })
-    expect(benjamin).toMatchObject({
-      email: 'benjaminochieng310@gmail.com',
-      role: 'admin',
+    expect(jdey).toMatchObject({
+      email: 'jdey6396@gmail.com',
+      role: 'superadmin',
+      percent: 50,
       finalUsd: 482.5,
       finalKes: 62725,
     })

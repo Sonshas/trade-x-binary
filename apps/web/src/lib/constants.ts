@@ -1,12 +1,12 @@
 import { TRADE_DURATIONS } from '@/domain/digit-contracts'
 import type { Bot, Market, Timeframe } from '@/types'
 
-export const APP_NAME = 'Trade X Binary'
+export const APP_NAME = 'winsoption'
 
 export const NOT_CONNECTED = 'This is unavailable right now. Try again in a moment.'
 
 export const RISK_DISCLAIMER =
-  'Binary contracts involve a high risk of losing the stake you place. Past or historical results, if shown later, are not a guarantee of future outcomes. Trade X Binary does not promise profits, win rates, or payout percentages. Never trade money you cannot afford to lose.'
+  'Binary contracts involve a high risk of losing the stake you place. Past or historical results, if shown later, are not a guarantee of future outcomes. winsoption does not promise profits, win rates, or payout percentages. Never trade money you cannot afford to lose.'
 
 export const TIMEFRAMES: Timeframe[] = ['1m', '5m', '15m', '30m', '1h', '4h', '1d']
 
@@ -132,7 +132,6 @@ export const ADMIN_NAV = [
   { to: '/admin/daily-deposits', label: 'Daily deposits' },
   { to: '/admin/deposits', label: 'Deposits' },
   { to: '/admin/stk-queue', label: 'STK queue' },
-  { to: '/admin/megapay', label: 'MegaPay' },
   { to: '/admin/ledger', label: 'Ledger' },
   { to: '/admin/trades', label: 'Trades' },
   { to: '/admin/fees', label: 'Fees' },

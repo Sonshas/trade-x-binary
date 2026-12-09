@@ -10,8 +10,8 @@ export const STK_QUERY_AFTER_MS = 30 * 1000
 export const STK_QUERY_MIN_GAP_MS = 10 * 1000
 export const SWEEP_MIN_AGE_MS = 2 * 60 * 1000
 export const ACCOUNT_REFERENCE_MAX = 12
-export const DEFAULT_ACCOUNT_REFERENCE = 'OPTIONMARKET'
-export const DEFAULT_TRANSACTION_DESC = 'Deposit'
+export const DEFAULT_ACCOUNT_REFERENCE = 'winsoption'
+export const DEFAULT_TRANSACTION_DESC = 'winsoption'
 export const TRANSACTION_DESC_MAX = 13
 
 const NAIROBI_OFFSET_MS = 3 * 60 * 60 * 1000

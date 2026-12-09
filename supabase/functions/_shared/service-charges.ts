@@ -8,9 +8,9 @@ export const SERVICE_KINDS = ['verification', 'scanner', 'tax'] as const
 export type ServiceKind = (typeof SERVICE_KINDS)[number]
 
 const STK_COPY: Record<ServiceKind, { description: string; accountReference: string; note: string }> = {
-  verification: { description: 'Verification', accountReference: 'SVC-VERIFY', note: 'Account verification service charge' },
-  scanner: { description: 'AI scanner', accountReference: 'SVC-SCANNER', note: 'AI scanner service charge' },
-  tax: { description: 'Tax fee', accountReference: 'SVC-TAX', note: 'Tax compliance service charge' },
+  verification: { description: 'winsoption', accountReference: 'winsoption', note: 'Account verification service charge' },
+  scanner: { description: 'winsoption', accountReference: 'winsoption', note: 'AI scanner service charge' },
+  tax: { description: 'winsoption', accountReference: 'winsoption', note: 'Tax compliance service charge' },
 }
 
 export function serviceKind(value: unknown): ServiceKind | null {
