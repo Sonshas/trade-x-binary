@@ -269,7 +269,6 @@ describe('provider + query pacing', () => {
     expect(parseDepositProvider(undefined)).toBe('daraja')
     expect(parseDepositProvider('')).toBe('daraja')
     expect(parseDepositProvider('DARAJA')).toBe('daraja')
-    expect(parseDepositProvider(' MegaPay ')).toBe('megapay')
     expect(parseDepositProvider('other')).toBe('daraja')
   })
 

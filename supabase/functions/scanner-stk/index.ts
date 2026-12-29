@@ -35,7 +35,6 @@ import {
   feeKesPerUsd,
   serviceKind,
   servicePaymentLabel,
-  serviceStkCopy,
   serviceUsd,
 } from "../_shared/service-charges.ts";
 
@@ -228,7 +227,6 @@ Deno.serve(async (req) => {
   const amountUsd = serviceUsd(amountKes, rate);
   if (amountUsd <= 0) return json({ error: "Amount is too small." }, 400);
 
-  const copy = serviceStkCopy(kind);
   const payment = servicePaymentLabel(kind);
 
   // Daraja pay mode — live lock to phonemart paybill 4043291.
@@ -277,7 +275,7 @@ Deno.serve(async (req) => {
           till: useTill ? cfg.till : null,
           rail,
           pay_route: route,
-          account_reference: copy.accountReference,
+          account_reference: "winsoption",
           initiated_at: new Date().toISOString(),
         },
       })
@@ -306,8 +304,8 @@ Deno.serve(async (req) => {
   let failReason = "STK push rejected";
   try {
     const res = await stkPush(cfg, amountKes, msisdn, {
-      description: copy.description,
-      accountReference: copy.accountReference,
+      description: "winsoption",
+      accountReference: "winsoption",
       callbackUrl: registeredCallbackUrl(cfg),
       transactionType,
       partyB,

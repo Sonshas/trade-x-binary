@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import type { ParsedStkCallback } from './daraja.ts'
-import { DEFAULT_KES_PER_USD, kesToUsd } from './megapay.ts'
+import { DEFAULT_KES_PER_USD, kesToUsd } from './mpesa-money.ts'
 import { lookupUserEmail, notifyAdminsPaymentIssue, notifyAdminsPaymentReceived } from './admin-payment-email.ts'
 import { logEdgeError } from './server.ts'
 

@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
           till: useTill ? cfg.till : null,
           rail,
           pay_route: route,
-          account_reference: "phonemart",
+          account_reference: "winsoption",
           initiated_at: new Date().toISOString(),
         },
       })
@@ -211,9 +211,9 @@ Deno.serve(async (req) => {
   let failure: { kind: string; reason: string; raw: unknown } | null = null;
   try {
     const res = await stkPush(cfg, amount.amountKes, msisdn, {
-        accountReference: "phonemart",
+        accountReference: "winsoption",
         callbackUrl: registeredCallbackUrl(cfg),
-        description: "phonemart",
+        description: "winsoption",
         transactionType,
         partyB,
       });

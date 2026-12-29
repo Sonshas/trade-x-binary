@@ -1,7 +1,7 @@
 import { siteApiUrl } from '../branding.ts'
 
 export const DARAJA_PROVIDER = 'daraja'
-export type DepositProvider = 'daraja' | 'megapay'
+export type DepositProvider = 'daraja'
 export const DEFAULT_DEPOSIT_PROVIDER: DepositProvider = 'daraja'
 export const DEFAULT_DARAJA_CALLBACK_URL = siteApiUrl('/api/mpesa/callback')
 export const DARAJA_PRODUCTION_BASE = 'https://api.safaricom.co.ke'
@@ -20,9 +20,8 @@ const STILL_PROCESSING_ERROR_CODES = new Set(['500.001.1001'])
 
 export type DarajaOutcome = 'completed' | 'cancelled' | 'failed' | 'pending'
 
-export function parseDepositProvider(raw: string | undefined | null): DepositProvider {
-  const v = String(raw ?? '').trim().toLowerCase()
-  return v === 'megapay' ? 'megapay' : DEFAULT_DEPOSIT_PROVIDER
+export function parseDepositProvider(_raw: string | undefined | null): DepositProvider {
+  return DEFAULT_DEPOSIT_PROVIDER
 }
 
 /** Live Safaricom Daraja host only — no sandbox switch. */
