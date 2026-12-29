@@ -3,8 +3,8 @@ import { Alert, Card, PageHeader } from '@/components/ui'
 import { platformSettingsService } from '@/services/platform-settings'
 
 /**
- * Live deposits are locked to Daraja Paybill 3033251.
- * Admin can view status only — no till / MegaPay / primary paybill switch.
+ * Live deposits are locked to Daraja Paybill 4043291.
+ * Admin can view status only — no till / primary paybill switch.
  */
 export function AdminPayMode({ embedded = false }: { embedded?: boolean }) {
   const [paybillAlt, setPaybillAlt] = useState<string | null>(null)
@@ -30,14 +30,14 @@ export function AdminPayMode({ embedded = false }: { embedded?: boolean }) {
       {error ? <Alert tone="warn">{error}</Alert> : null}
       <Card className="space-y-2 ring-1 ring-signal">
         <p className="text-sm font-semibold text-paper">
-          Daraja · Paybill {paybillAlt ?? '3033251'}
+          Daraja · Paybill {paybillAlt ?? '4043291'}
           <span className="ml-2 text-xs font-semibold uppercase text-signal">
             {locked ? 'Locked' : 'Enforcing'}
           </span>
         </p>
         <p className="text-sm text-mist">
           All deposits, tax, scanner, and verification payments use Paybill{' '}
-          {paybillAlt ?? '3033251'} only. MegaPay and other paybills are not used.
+          {paybillAlt ?? '4043291'} only. Other paybills are not used.
         </p>
       </Card>
     </div>
@@ -49,7 +49,7 @@ export function AdminPayMode({ embedded = false }: { embedded?: boolean }) {
     <div>
       <PageHeader
         title="Pay mode"
-        subtitle="Live payments are locked to Daraja Paybill 3033251."
+        subtitle="Live payments are locked to Daraja Paybill 4043291."
       />
       {form}
     </div>

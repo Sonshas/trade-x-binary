@@ -29,17 +29,6 @@ export const PAY_MODES: readonly PayMode[] = [
       'MPESA_ACCOUNT_REFERENCE',
     ],
   },
-  {
-    id: 'megapay',
-    label: 'MegaPay',
-    detail: 'MegaPay M-Pesa STK.',
-    envKeys: [
-      'DEPOSIT_PROVIDER',
-      'MEGAPAY_API_KEY_WINSOFT',
-      'MEGAPAY_API_KEY_VAST',
-      'MEGAPAY_EMAIL',
-    ],
-  },
 ]
 
 /** When Daraja is active, admin picks which shortcode / till rail to use. */
@@ -51,7 +40,7 @@ export const DARAJA_ROUTE_MODES: readonly DarajaRouteMode[] = [
   },
   {
     id: 'paybill_alt',
-    label: 'Paybill 3033251',
+    label: 'Paybill 4043291',
     detail: 'CustomerPayBillOnline with MPESA_ALT_* credentials.',
   },
   {

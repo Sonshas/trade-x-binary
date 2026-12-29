@@ -1,20 +1,13 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { isAdmin } from '../_shared/admin-staff.ts'
-import { parseDepositProvider, type DepositProvider } from '../_shared/daraja.ts'
+import { isAppAdmin } from '../_shared/admin-staff.ts'
+import { type DepositProvider } from '../_shared/daraja.ts'
 import {
   DEPOSIT_PAY_ROUTE,
-  depositPayRoute,
   parseDepositPayRoute,
   type DepositPayRoute,
 } from '../_shared/payments/deposit-rail.ts'
-import {
-  enabledSettingKey,
-  parseMegapayAccounts,
-  publicMegapayAccounts,
-  type MegapayAccountId,
-  type MegapayAccountPublic,
-} from '../_shared/payments/megapay-accounts.ts'
+import { resolveDarajaConfig } from '../_shared/daraja-server.ts'
 import { adminClient, corsHeaders, json, logEdgeError, loadPaymentSettingsMap, userFromRequest } from '../_shared/server.ts'
 
 const WITHDRAW_STEPS = ['verification', 'scanner', 'tax'] as const
@@ -97,14 +90,12 @@ function withdrawFromMap(map: Record<string, string>): WithdrawControls {
   }
 }
 
-function payModeFromMap(map: Record<string, string>, envFallback: string | undefined): DepositProvider {
-  // Live lock: always report Daraja even if a stale setting remains.
-  void parseDepositProvider(map.DEPOSIT_PROVIDER || envFallback)
+function payModeFromMap(_map: Record<string, string>, _envFallback: string | undefined): DepositProvider {
   return 'daraja'
 }
 
-function payRouteFromMap(map: Record<string, string>): DepositPayRoute {
-  void depositPayRoute(map[DEPOSIT_PAY_ROUTE])
+function payRouteFromMap(_map: Record<string, string>): DepositPayRoute {
+  void DEPOSIT_PAY_ROUTE
   return 'paybill_alt'
 }
 
@@ -139,7 +130,7 @@ async function savePayMode(admin: SupabaseClient, mode: DepositProvider): Promis
     {
       key: 'DEPOSIT_PROVIDER',
       value: mode,
-      description: 'Active Real deposit rail: daraja or megapay.',
+      description: 'Active Real deposit rail: daraja.',
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'key' },
@@ -155,7 +146,7 @@ async function savePayRoute(admin: SupabaseClient, route: DepositPayRoute): Prom
     {
       key: DEPOSIT_PAY_ROUTE,
       value: route,
-      description: 'Daraja deposit rail: paybill_alt (winsoption Paybill 3033251).',
+      description: 'Daraja deposit rail: paybill_alt (phonemart Paybill 4043291).',
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'key' },
@@ -164,34 +155,6 @@ async function savePayRoute(admin: SupabaseClient, route: DepositPayRoute): Prom
     await logEdgeError(admin, 'admin', 'platform-settings.payroute_upsert', error, { code: error.code })
     throw new Error('Could not save Daraja paybill route.')
   }
-}
-
-async function saveMegapayAccounts(
-  admin: SupabaseClient,
-  patch: Partial<Record<MegapayAccountId, boolean>>,
-): Promise<MegapayAccountPublic[]> {
-  const env = Deno.env.toObject()
-  const accounts = parseMegapayAccounts(env)
-  const map = await loadPaymentSettingsMap(admin)
-  const now = new Date().toISOString()
-  const rows: { key: string; value: string; description: string; updated_at: string }[] = []
-  for (const id of ['winsoft', 'vast'] as MegapayAccountId[]) {
-    if (typeof patch[id] !== 'boolean') continue
-    rows.push({
-      key: enabledSettingKey(id),
-      value: String(patch[id]),
-      description: `MegaPay ${id} merchant enabled for STK round-robin.`,
-      updated_at: now,
-    })
-    map[enabledSettingKey(id)] = String(patch[id])
-  }
-  if (rows.length === 0) return publicMegapayAccounts(accounts, map)
-  const { error } = await admin.from('payment_settings').upsert(rows, { onConflict: 'key' })
-  if (error) {
-    await logEdgeError(admin, 'admin', 'platform-settings.megapay_accounts', error, { code: error.code })
-    throw new Error('Could not save MegaPay accounts.')
-  }
-  return publicMegapayAccounts(accounts, map)
 }
 
 async function memberGateState(admin: SupabaseClient, userId: string) {
@@ -238,17 +201,16 @@ Deno.serve(async (req) => {
       const payMode = payModeFromMap(map, env.DEPOSIT_PROVIDER)
       const payRoute = payRouteFromMap(map)
       const gates = await memberGateState(admin, user.id)
-      const megapayAccounts = publicMegapayAccounts(parseMegapayAccounts(env), map)
+      const daraja = await resolveDarajaConfig(admin, 'alt')
       return json({
         ok: true,
         withdraw,
         payMode,
         payRoute,
         gates,
-        megapayAccounts,
-        paybillPrimary: env.MPESA_SHORTCODE?.trim() || null,
-        paybillAlt: env.MPESA_ALT_SHORTCODE?.trim() || null,
-        till: env.MPESA_TILL?.trim() || null,
+        paybillPrimary: daraja.shortcode,
+        paybillAlt: daraja.shortcode,
+        till: null,
       })
     }
 
@@ -277,7 +239,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, place })
     }
 
-    if (!isAdmin(user)) return json({ error: 'Forbidden' }, 403)
+    if (!(await isAppAdmin(admin, user))) return json({ error: 'Forbidden' }, 403)
 
     if (action === 'save_withdraw') {
       const current = withdrawFromMap(map)
@@ -297,19 +259,18 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'save_pay_mode') {
-      // Live lock: Daraja only (PhoneMart paybill 4043291).
+      // Live lock: Daraja only (phonemart Paybill 4043291).
       await savePayMode(admin, 'daraja')
       await savePayRoute(admin, 'paybill_alt')
       return json({
         ok: true,
         payMode: 'daraja',
         payRoute: 'paybill_alt',
-        message: 'Deposits are locked to Daraja Paybill 3033251.',
+        message: 'Deposits are locked to Daraja Paybill 4043291.',
       })
     }
 
     if (action === 'save_pay_route') {
-      // Live lock: ignore till / primary / MegaPay — always PhoneMart paybill 4043291.
       void parseDepositPayRoute(String(body.payRoute ?? body.route ?? ''))
       await savePayRoute(admin, 'paybill_alt')
       await savePayMode(admin, 'daraja')
@@ -317,18 +278,8 @@ Deno.serve(async (req) => {
         ok: true,
         payMode: 'daraja',
         payRoute: 'paybill_alt',
-        message: 'Deposits are locked to Daraja Paybill 3033251.',
+        message: 'Deposits are locked to Daraja Paybill 4043291.',
       })
-    }
-
-    if (action === 'save_megapay_accounts') {
-      return json(
-        {
-          error: 'MegaPay deposits are disabled. All payments use Paybill 3033251.',
-          megapayAccounts: publicMegapayAccounts(parseMegapayAccounts(env), map),
-        },
-        409,
-      )
     }
 
     return json({ error: 'Unknown action.' }, 400)

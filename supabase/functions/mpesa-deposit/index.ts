@@ -6,7 +6,7 @@ import {
   maskPhone,
   normalizeKenyanPhone,
   validateAmountKes,
-} from "../_shared/megapay.ts";
+} from "../_shared/mpesa-money.ts";
 import { realAccountShort } from "../_shared/branding.ts";
 import {
   UNAVAILABLE_MESSAGE,
@@ -34,7 +34,7 @@ import {
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT_MAX_PENDING = 1;
 
-/** Live lock — Daraja Paybill 3033251 only. */
+/** Live lock — Daraja Paybill 4043291 (phonemart) only. */
 const LOCKED_ROUTE: DepositPayRoute = "paybill_alt";
 
 Deno.serve(async (req) => {
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
   const user = await userFromRequest(admin, req);
   if (!user) return json({ error: "Sign in to deposit." }, 401);
 
-  // Keep payment_settings aligned, but never honor till / primary / megapay here.
+  // Keep payment_settings aligned, but never honor till / primary here.
   void (await loadPaymentSettingsMap(admin));
   const route = LOCKED_ROUTE;
   const cfg = await resolveDarajaConfig(admin, "alt");
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
       message: enabled && configured
         ? null
         : !darajaConfigured(cfg)
-          ? "Paybill 3033251 is not configured yet."
+          ? "Paybill is not configured yet."
           : UNAVAILABLE_MESSAGE,
     });
   }
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
 
   if (!configured) {
     return json(
-      { error: "Paybill 3033251 is not configured on the server (MPESA_ALT_*)." },
+      { error: "Paybill is not configured on the server (MPESA_ALT_*)." },
       503,
     );
   }
@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
           till: useTill ? cfg.till : null,
           rail,
           pay_route: route,
-          account_reference: "winsoption",
+          account_reference: "phonemart",
           initiated_at: new Date().toISOString(),
         },
       })
@@ -211,9 +211,9 @@ Deno.serve(async (req) => {
   let failure: { kind: string; reason: string; raw: unknown } | null = null;
   try {
     const res = await stkPush(cfg, amount.amountKes, msisdn, {
-        accountReference: "winsoption",
+        accountReference: "phonemart",
         callbackUrl: registeredCallbackUrl(cfg),
-        description: "winsoption",
+        description: "phonemart",
         transactionType,
         partyB,
       });
@@ -283,7 +283,7 @@ Deno.serve(async (req) => {
         message: "Check your phone. M-Pesa is slow to send the prompt.",
       });
     }
-    await admin.rpc("fail_megapay_deposit", {
+    await admin.rpc("fail_mpesa_deposit", {
       p_deposit_id: deposit.id,
       p_status: "FAILED",
       p_kind: failure?.kind ?? "initiation_failed",

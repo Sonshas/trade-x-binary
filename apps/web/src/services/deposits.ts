@@ -1,6 +1,6 @@
 import { DEFAULT_DEPOSIT_PROVIDER, parseDepositProvider, type DepositProvider } from '@/domain/daraja'
 import { depositPayRoute, type DepositPayRoute } from '@/domain/payments/deposit-rail'
-import { parseMegapayConfig } from '@/domain/megapay'
+import { parseDepositMoneyConfig } from '@/domain/mpesa-money'
 import { raceWithTimeout, softTimeoutKeepGoing } from '@/lib/abort-timeout'
 import { loadDemoSession } from '@/lib/demo-session'
 import { hydratePayMode } from '@/lib/pay-mode'
@@ -10,18 +10,18 @@ import {
   UNAVAILABLE,
   errorMessage,
   mapState,
-  type MegapayDepositConfig,
-  type MegapayDepositState,
+  type DepositConfigMoney,
+  type DepositState as MappedDepositState,
   type Result,
-} from '@/services/megapay'
+} from '@/services/deposit-result'
 
-export interface DepositConfig extends MegapayDepositConfig {
+export interface DepositConfig extends DepositConfigMoney {
   provider: DepositProvider
   paybill: string | null
   payRoute?: DepositPayRoute
 }
 
-export type DepositState = MegapayDepositState
+export type DepositState = MappedDepositState
 
 const DARAJA_FUNCTIONS = { start: 'mpesa-deposit', status: 'mpesa-status' } as const
 /** Config must not leave the deposit form on "Loading deposit options…". */
@@ -33,15 +33,8 @@ export function resolveDepositProvider(raw: unknown): DepositProvider {
   return typeof provider === 'string' ? parseDepositProvider(provider) : DEFAULT_DEPOSIT_PROVIDER
 }
 
-export function depositMethodLabel(config: Pick<DepositConfig, 'provider' | 'paybill' | 'payRoute'>): string {
-  if (config.payRoute === 'till') return 'M-Pesa (Till)'
-  if (config.payRoute === 'both') {
-    return config.paybill ? `M-Pesa (Till, then Paybill ${config.paybill})` : 'M-Pesa (Till, then Paybill)'
-  }
-  if (config.payRoute === 'paybill_alt') {
-    return config.paybill ? `M-Pesa (Paybill ${config.paybill})` : 'M-Pesa (Paybill 3033251)'
-  }
-  return config.paybill ? `M-Pesa (Paybill ${config.paybill})` : 'M-Pesa (Paybill)'
+export function depositMethodLabel(_config: Pick<DepositConfig, 'provider' | 'paybill' | 'payRoute'>): string {
+  return 'M-Pesa'
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -91,14 +84,14 @@ function publishDepositConfig(config: DepositConfig) {
 /** A missed, timed-out, or broken config read is a usable form, not a pause. */
 export function fallbackDepositConfig(): DepositConfig {
   const saved = readSavedHostFees()?.deposit
-  const base = parseMegapayConfig({})
+  const base = parseDepositMoneyConfig({})
   const quick = (saved?.quickAmounts ?? '1600,2500,5000,10000')
     .split(',')
     .map((part) => Number(part.trim()))
     .filter((amount) => Number.isInteger(amount) && amount > 0)
   return {
     provider: 'daraja',
-    paybill: '3033251',
+    paybill: '4043291',
     payRoute: 'paybill_alt',
     enabled: true,
     kesPerUsd: saved?.kesPerUsd ?? base.kesPerUsd,
@@ -112,7 +105,7 @@ export function fallbackDepositConfig(): DepositConfig {
 function savedDepositConfig(): Result<DepositConfig> | null {
   if (!loadDemoSession()?.email) return null
   const saved = readSavedHostFees()?.deposit
-  const base = parseMegapayConfig({})
+  const base = parseDepositMoneyConfig({})
   const quick = (saved?.quickAmounts ?? '1600,2500,5000,10000')
     .split(',')
     .map((part) => Number(part.trim()))
@@ -121,7 +114,7 @@ function savedDepositConfig(): Result<DepositConfig> | null {
     ok: true,
     data: {
       provider: 'daraja',
-      paybill: '3033251',
+      paybill: '4043291',
       payRoute: 'paybill_alt',
       enabled: true,
       kesPerUsd: saved?.kesPerUsd ?? base.kesPerUsd,
@@ -146,7 +139,7 @@ export const depositService = {
           if (/sign in/i.test(message)) return { ok: false, error: message }
           return usable()
         }
-        // Live deposits are locked to Daraja / mpesa-deposit (PhoneMart paybill 4043291).
+        // Live deposits are locked to Daraja / mpesa-deposit.
         const provider: DepositProvider = 'daraja'
         hydratePayMode(provider)
         const inline = depositConfigFromPayload(data, provider)
@@ -157,7 +150,7 @@ export const depositService = {
             ...inline,
             provider: 'daraja',
             payRoute: 'paybill_alt',
-            paybill: inline.paybill || '3033251',
+            paybill: inline.paybill || '4043291',
           },
         }
       } catch {

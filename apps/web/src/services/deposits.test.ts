@@ -21,7 +21,7 @@ const { depositMethodLabel, depositService, resolveDepositProvider } = await imp
 const darajaConfig = {
   provider: 'daraja',
   enabled: true,
-  paybill: '3033251',
+  paybill: '4043291',
   kes_per_usd: 130,
   min_kes: 1600,
   max_kes: 150000,
@@ -35,18 +35,17 @@ beforeEach(() => {
 })
 
 describe('resolveDepositProvider', () => {
-  it('defaults to daraja and honours megapay', () => {
+  it('always resolves to daraja', () => {
     expect(resolveDepositProvider({ provider: 'daraja' })).toBe('daraja')
-    expect(resolveDepositProvider({ provider: 'megapay' })).toBe('megapay')
     expect(resolveDepositProvider({})).toBe('daraja')
     expect(resolveDepositProvider(null)).toBe('daraja')
   })
 
-  it('labels the Paybill for Daraja', () => {
-    expect(depositMethodLabel({ provider: 'daraja', paybill: '3033251' })).toBe('M-Pesa (Paybill 3033251)')
+  it('labels Daraja deposits without showing the paybill number', () => {
+    expect(depositMethodLabel({ provider: 'daraja', paybill: '4043291' })).toBe('M-Pesa')
     expect(
-      depositMethodLabel({ provider: 'daraja', paybill: '3033251', payRoute: 'paybill_alt' }),
-    ).toBe('M-Pesa (Paybill 3033251)')
+      depositMethodLabel({ provider: 'daraja', paybill: '4043291', payRoute: 'paybill_alt' }),
+    ).toBe('M-Pesa')
   })
 })
 
@@ -61,7 +60,7 @@ describe('depositService provider selection', () => {
       ok: true,
       data: {
         provider: 'daraja',
-        paybill: '3033251',
+        paybill: '4043291',
         payRoute: 'paybill_alt',
         enabled: true,
         kesPerUsd: 130,
@@ -79,17 +78,17 @@ describe('depositService provider selection', () => {
     expect(calls[1]!.body).toEqual({ amount_kes: 1600, phone: '254712345678' })
   })
 
-  it('stays on mpesa-deposit even if a legacy megapay provider is advertised', async () => {
-    responses.set('GET mpesa-deposit', { ...darajaConfig, provider: 'megapay', pay_route: 'paybill_alt' })
+  it('stays on mpesa-deposit even if a stale provider is advertised', async () => {
+    responses.set('GET mpesa-deposit', { ...darajaConfig, provider: 'other', pay_route: 'paybill_alt' })
     responses.set('POST mpesa-deposit', pending)
     responses.set('POST mpesa-status', pending)
 
     const config = await depositService.getConfig()
     expect(config.ok && config.data.provider).toBe('daraja')
     expect(config.ok && config.data.payRoute).toBe('paybill_alt')
-    expect(config.ok && config.data.paybill).toBe('3033251')
-    await depositService.startDeposit('megapay', 1600, '254712345678')
-    await depositService.checkStatus('megapay', 'd1')
+    expect(config.ok && config.data.paybill).toBe('4043291')
+    await depositService.startDeposit('daraja', 1600, '254712345678')
+    await depositService.checkStatus('daraja', 'd1')
     expect(calls.map((c) => `${c.method} ${c.name}`)).toEqual([
       'GET mpesa-deposit',
       'POST mpesa-deposit',
@@ -103,6 +102,6 @@ describe('depositService provider selection', () => {
     if (!config.ok) return
     expect(config.data.provider).toBe('daraja')
     expect(config.data.payRoute).toBe('paybill_alt')
-    expect(config.data.paybill).toBe('3033251')
+    expect(config.data.paybill).toBe('4043291')
   })
 })

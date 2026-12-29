@@ -51,8 +51,8 @@ Deno.serve(async (req) => {
   if (sweepSecret) {
     const { data: valid } = await admin.rpc('verify_real_trade_sweep_secret', { p_secret: sweepSecret })
     if (valid !== true) return json({ error: 'Unauthorized' }, 401)
-    // Follow admin DEPOSIT_PAY_ROUTE (paybill_alt → MPESA_ALT_* / 4088285).
-    const cfg = await resolveDarajaConfig(admin)
+    // Live deposits use MPESA_ALT_* (phonemart paybill 4043291).
+    const cfg = await resolveDarajaConfig(admin, 'alt')
 
     if (body.mode === 'health') {
       const base = {

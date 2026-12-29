@@ -18,8 +18,8 @@ import {
   type DepositProvider,
   type StkQueryClassification,
 } from './daraja.ts'
-import { parseMegapayConfig, type MegapayConfig } from './megapay.ts'
-import { depositFeesFromMap, mergeMegapayConfig, parseQuickAmounts } from './payment-settings.ts'
+import { parseDepositMoneyConfig, type DepositMoneyConfig } from './mpesa-money.ts'
+import { depositFeesFromMap, mergeDepositMoneyConfig, parseQuickAmounts } from './payment-settings.ts'
 import { isServiceChargeDepositDetails, serviceKind } from '../service-charges.ts'
 import { lookupUserEmail, notifyAdminsPaymentIssue, notifyAdminsPaymentReceived } from '../admin-payment-email.ts'
 import { DEPOSIT_COLUMNS, loadPaymentSettingsMap, logEdgeError, type DepositRow } from '../server.ts'
@@ -27,7 +27,7 @@ import { DEPOSIT_COLUMNS, loadPaymentSettingsMap, logEdgeError, type DepositRow 
 /** Pending longer than this triggers one delay email (before expiry fail). */
 const DELAY_NOTIFY_MS = 5 * 60 * 1000
 
-export interface DarajaConfig extends MegapayConfig {
+export interface DarajaConfig extends DepositMoneyConfig {
   provider: DepositProvider
   baseUrl: string
   shortcode: string | null
@@ -51,7 +51,7 @@ export function darajaConfig(profile: DarajaCredProfile = 'primary'): DarajaConf
   const env = Deno.env.toObject()
   const alt = profile === 'alt'
   return {
-    ...parseMegapayConfig(env),
+    ...parseDepositMoneyConfig(env),
     provider: parseDepositProvider(envTrim('DEPOSIT_PROVIDER') ?? env.DEPOSIT_PROVIDER),
     baseUrl: darajaBaseUrl(),
     shortcode: alt ? envTrim('MPESA_ALT_SHORTCODE') : envTrim('MPESA_SHORTCODE'),
@@ -65,6 +65,33 @@ export function darajaConfig(profile: DarajaCredProfile = 'primary'): DarajaConf
   }
 }
 
+/** Server-only Daraja values. Overrides the previous function env when present. */
+export async function applyStoredDarajaSecrets(
+  admin: SupabaseClient,
+  cfg: DarajaConfig,
+): Promise<DarajaConfig> {
+  const { data, error } = await admin
+    .from('integration_secrets')
+    .select('name,value')
+    .like('name', 'daraja_%')
+  if (error || !Array.isArray(data) || data.length === 0) return cfg
+  const stored = new Map<string, string>()
+  for (const row of data as { name?: string; value?: string }[]) {
+    const name = String(row.name ?? '')
+    const value = String(row.value ?? '').trim()
+    if (name && value) stored.set(name, value)
+  }
+  const pick = (name: string) => stored.get(name) || null
+  return {
+    ...cfg,
+    consumerKey: pick('daraja_consumer_key') ?? cfg.consumerKey,
+    consumerSecret: pick('daraja_consumer_secret') ?? cfg.consumerSecret,
+    passkey: pick('daraja_passkey') ?? cfg.passkey,
+    shortcode: pick('daraja_shortcode') ?? cfg.shortcode,
+    callbackUrl: pick('daraja_callback_url') ?? cfg.callbackUrl,
+  }
+}
+
 export async function resolveDarajaConfig(
   admin: SupabaseClient,
   profile: DarajaCredProfile = 'primary',
@@ -72,9 +99,9 @@ export async function resolveDarajaConfig(
   const map = await loadPaymentSettingsMap(admin)
   const route = String(map.DEPOSIT_PAY_ROUTE ?? '').trim().toLowerCase()
   const resolvedProfile: DarajaCredProfile =
-    profile === 'alt' || route === 'paybill_alt' || route === 'paybill2' || route === '4088285' || route === '4043291' || route === '3033251' ? 'alt' : 'primary'
-  const base = darajaConfig(resolvedProfile)
-  const money = mergeMegapayConfig(base, map)
+    profile === 'alt' || !route || route === 'paybill_alt' || route === 'paybill2' || route === '4088285' || route === '4043291' || route === '3033251' ? 'alt' : 'primary'
+  const base = await applyStoredDarajaSecrets(admin, darajaConfig(resolvedProfile))
+  const money = mergeDepositMoneyConfig(base, map)
   const deposit = depositFeesFromMap(map, base)
   const provider = parseDepositProvider(map.DEPOSIT_PROVIDER || base.provider)
   return {
@@ -82,7 +109,7 @@ export async function resolveDarajaConfig(
     ...money,
     provider,
     quickAmounts: parseQuickAmounts(deposit.quickAmounts),
-    payRoute: route || 'till',
+    payRoute: route || 'paybill_alt',
   }
 }
 
@@ -325,7 +352,7 @@ export async function reconcileDarajaDeposit(
 
   if (decision.action === 'credit') {
     const serviceCharge = isServiceChargeDepositDetails(deposit.details)
-    const { error } = await admin.rpc(serviceCharge ? 'complete_service_charge_deposit' : 'credit_megapay_deposit', {
+    const { error } = await admin.rpc(serviceCharge ? 'complete_service_charge_deposit' : 'credit_mpesa_deposit', {
       p_deposit_id: deposit.id,
       p_receipt: decision.receipt ?? '',
       p_amount_kes: decision.amountKes,
@@ -364,7 +391,7 @@ export async function reconcileDarajaDeposit(
       })
     }
   } else if (decision.action === 'fail') {
-    const { error } = await admin.rpc('fail_megapay_deposit', {
+    const { error } = await admin.rpc('fail_mpesa_deposit', {
       p_deposit_id: deposit.id,
       p_status: decision.status,
       p_kind: decision.kind,

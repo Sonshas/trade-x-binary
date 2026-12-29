@@ -2,7 +2,7 @@
 // Mirror: supabase/functions/_shared/payments/deposit-rail.ts (must stay byte-identical)
 // One M-Pesa deposit, one prompt. Admin DEPOSIT_PAY_ROUTE chooses the Daraja rails:
 // paybill — CustomerPayBillOnline (primary MPESA_SHORTCODE)
-// paybill_alt — CustomerPayBillOnline (PhoneMart paybill 4043291)
+// paybill_alt — CustomerPayBillOnline (MPESA_ALT_* paybill 4043291 / phonemart)
 // till — CustomerBuyGoodsOnline (PartyB = MPESA_TILL)
 // both — Till first, then primary Paybill
 // The next rail runs only when the earlier one fails before a prompt is sent.
@@ -40,12 +40,12 @@ export function parseDepositPayRoute(raw: string | undefined | null): DepositPay
   }
   if (value === 'till' || value === 'daraja_till' || value === 'buygoods') return 'till'
   if (value === 'both') return 'both'
-  // Old MegaPay-only setting collapses onto Paybill.
+  // Stale provider-only setting collapses onto Paybill.
   if (value === 'megapay') return 'paybill'
   return null
 }
 
-/** Missing or unknown settings use PhoneMart Paybill 4043291 (paybill_alt). */
+/** Missing or unknown settings use phonemart Paybill 4043291 (paybill_alt). */
 export function depositPayRoute(raw: string | undefined | null): DepositPayRoute {
   return parseDepositPayRoute(raw) ?? 'paybill_alt'
 }
